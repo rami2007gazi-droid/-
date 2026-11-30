@@ -1,0 +1,81 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ussd-shortcuts/**"
+      - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Prepare web files
+        run: |
+          mkdir -p app/www
+          cp ussd-shortcuts/index.html ussd-shortcuts/manifest.webmanifest ussd-shortcuts/icon-*.png app/www/
+
+      - name: Create Android project
+        working-directory: app
+        run: |
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "com.ussd.shortcuts",
+            "appName": "اختصارات USSD",
+            "webDir": "www",
+            "backgroundColor": "#d4430f"
+          }
+          JSON
+          npx cap add android
+          npx cap sync android
+
+      - name: Set launcher icon
+        working-directory: app
+        run: |
+          pip install pillow
+          python3 - <<'PY'
+          import glob, os
+          from PIL import Image
+          src = Image.open("../ussd-shortcuts/icon-512.png").convert("RGBA")
+          sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+          res = "android/app/src/main/res"
+          for d in glob.glob(res + "/mipmap-anydpi*"):
+              for f in glob.glob(d + "/*"):
+                  os.remove(f)
+          for k, px in sizes.items():
+              folder = f"{res}/mipmap-{k}"
+              os.makedirs(folder, exist_ok=True)
+              img = src.resize((px, px), Image.LANCZOS)
+              for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                  img.save(f"{folder}/{name}")
+          PY
+
+      - name: Build APK
+        working-directory: app/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/android/app/build/outputs/apk/debug/app-debug.apk ussd-shortcuts.apk
+          gh release create "apk-${{ github.run_number }}" ussd-shortcuts.apk \
+            --title "APK ${{ github.run_number }}" \
+            --notes "ملف التطبيق لأندرويد. نزّل ussd-shortcuts.apk وثبّته."
