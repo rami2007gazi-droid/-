@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اختصارات جوال بي وبال بي</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: colored hero (title, provider switch, shortcut chips) with a dialer panel overlapping its bottom edge; form opens on demand */
+:root {
+  --bg: #eef1f2;
+  --surface: #ffffff;
+  --fg: #182026;
+  --muted: #5b646c;
+  --line: #d9dfe2;
+  --danger: #b42318;
+  --j-acc: #d4430f; --j-ink: #b3380a; --j-soft: #fde9e0; --j-screen: #ff9b73;
+  --p-acc: #0a7d74; --p-ink: #086a62; --p-soft: #dcf1ee; --p-screen: #4fd8cb;
+  --acc: var(--j-acc); --acc-ink: var(--j-ink); --acc-soft: var(--j-soft); --screen-acc: var(--j-screen);
+  --screen: #0f1418; --screen-fg: #eef1f3; --screen-mut: #7d8993;
+  --font-head: "Cairo", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-body: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-code: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101417; --surface: #1a2024; --fg: #eceff1; --muted: #9aa4ab; --line: #2f373d; --danger: #ff8d82;
+    --j-acc: #a3360c; --j-ink: #ff9b73; --j-soft: #35201a;
+    --p-acc: #0b6a63; --p-ink: #5fd8cc; --p-soft: #14302d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101417; --surface: #1a2024; --fg: #eceff1; --muted: #9aa4ab; --line: #2f373d; --danger: #ff8d82;
+  --j-acc: #a3360c; --j-ink: #ff9b73; --j-soft: #35201a;
+  --p-acc: #0b6a63; --p-ink: #5fd8cc; --p-soft: #14302d;
+  color-scheme: dark;
+}
+:root[data-p="jawwal"] { --acc: var(--j-acc); --acc-ink: var(--j-ink); --acc-soft: var(--j-soft); --screen-acc: var(--j-screen); }
+:root[data-p="palpay"] { --acc: var(--p-acc); --acc-ink: var(--p-ink); --acc-soft: var(--p-soft); --screen-acc: var(--p-screen); }
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6; direction: rtl;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--acc-ink); outline-offset: 2px; }
+.inner {
+  max-width: 560px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* hero */
+.hero {
+  position: relative; overflow: hidden; color: #fff; background: var(--acc);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 26px);
+  padding-bottom: 56px;
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(255,255,255,.28) 1.6px, transparent 1.8px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(to left, #000, transparent 75%);
+  mask-image: linear-gradient(to left, #000, transparent 75%);
+}
+.hero .inner { position: relative; }
+.hero :focus-visible { outline-color: #fff; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 600; letter-spacing: .06em; background: rgba(0,0,0,.2); padding: 3px 12px 3px 10px; border-radius: 999px; margin: 0 0 10px; }
+.eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+h1 { font-family: var(--font-head); font-weight: 800; font-size: 1.75rem; line-height: 1.25; margin: 0; text-wrap: balance; }
+.switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(0,0,0,.24); margin-top: 18px; }
+.switch button { border: 0; background: transparent; color: #fff; font-weight: 700; padding: 10px; border-radius: 10px; }
+.switch button[aria-selected="true"] { background: #fff; color: var(--acc); }
+.chips-label { margin: 18px 0 8px; font-size: .82rem; opacity: .85; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1.5px solid transparent; background: rgba(255,255,255,.17); color: #fff; font-weight: 600; font-size: .95rem; padding: 7px 14px; border-radius: 999px; }
+.chip[aria-pressed="true"] { background: #fff; color: var(--acc); }
+.chip.add { background: transparent; border: 1.5px dashed rgba(255,255,255,.6); }
+
+/* panel */
+main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
+.panel { position: relative; z-index: 2; margin-top: -32px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 16px; box-shadow: 0 14px 32px -16px rgba(0,0,0,.35); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.panel-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.panel h2 { font-family: var(--font-head); font-weight: 800; font-size: 1.3rem; margin: 0; overflow-wrap: anywhere; }
+.badge { font-size: .72rem; font-weight: 600; color: var(--acc-ink); background: var(--acc-soft); padding: 1px 10px; border-radius: 999px; }
+.mini { display: flex; gap: 2px; }
+.link { background: none; border: 0; color: var(--acc-ink); font-size: .88rem; font-weight: 600; padding: 6px 8px; border-radius: 8px; }
+.link.danger { color: var(--danger); }
+
+.screen { direction: ltr; text-align: left; background: var(--screen); color: var(--screen-fg); border-radius: 16px; padding: 14px 16px 18px; margin-block: 14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+.screen-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-code); font-size: .7rem; letter-spacing: .12em; color: var(--screen-mut); }
+.status { display: inline-flex; align-items: center; gap: 6px; direction: rtl; font-family: var(--font-body); letter-spacing: 0; font-size: .78rem; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #e3a82b; }
+.dot.ok { background: #3ccf7a; }
+.code { font-family: var(--font-code); font-size: clamp(1.15rem, 5.6vw, 1.6rem); line-height: 1.9; margin-top: 6px; overflow-wrap: anywhere; word-break: break-word; }
+.code .sym { color: var(--screen-mut); }
+.code .num { color: var(--screen-fg); }
+.code .val { color: var(--screen-acc); background: rgba(255,255,255,.08); border-radius: 6px; padding: 0 4px; unicode-bidi: isolate; }
+.code .ph { display: inline-block; font-family: var(--font-body); font-size: .6em; line-height: 1.7; color: var(--screen-mut); border: 1.5px dashed rgba(255,255,255,.28); border-radius: 7px; padding: 0 8px; margin-inline: 3px; vertical-align: .12em; unicode-bidi: isolate; direction: rtl; }
+.caret { display: inline-block; width: .55ch; height: 1.05em; background: var(--screen-acc); vertical-align: -.15em; margin-inline-start: 3px; animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 600; color: var(--muted); min-width: 0; }
+.input-wrap { position: relative; }
+.field input, .form input, .form select { width: 100%; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); font-size: 1rem; }
+.field input { direction: ltr; text-align: left; font-family: var(--font-code); font-size: 1.1rem; }
+.field input:focus, .form input:focus, .form select:focus { border-color: var(--acc); }
+.input-wrap .cur { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-family: var(--font-body); pointer-events: none; }
+.input-wrap.has-cur input { padding-right: 36px; }
+
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn { border: 1.5px solid var(--line); background: var(--surface); color: var(--fg); font-weight: 700; padding: 12px 14px; border-radius: 12px; text-align: center; text-decoration: none; display: inline-block; }
+.btn.primary { grid-column: 1 / -1; background: var(--acc); border-color: var(--acc); color: #fff; font-size: 1.05rem; padding: 14px; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.empty { text-align: center; padding: 18px 8px 6px; color: var(--muted); }
+.empty .btn { margin-top: 12px; }
+
+/* form */
+.form { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.form h2 { font-family: var(--font-head); font-weight: 800; font-size: 1.15rem; margin: 0; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.form .code-in { direction: ltr; text-align: left; font-family: var(--font-code); }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .82rem; color: var(--muted); }
+.quick button { border: 1.5px solid var(--line); background: var(--bg); border-radius: 999px; padding: 4px 12px; font-size: .85rem; font-weight: 600; }
+.vars { font-size: .82rem; color: var(--muted); margin: 0; min-height: 1.4em; }
+.err { color: var(--danger); font-size: .88rem; margin: 0; min-height: 1.3em; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.form-actions .btn.primary { grid-column: auto; flex: 1 1 160px; font-size: 1rem; }
+
+.foot { font-size: .8rem; color: var(--muted); margin: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.toast { position: fixed; inset-inline: 0; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); margin-inline: auto; width: max-content; max-width: calc(100% - 32px); background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: .9rem; opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none; z-index: 20; }
+.toast.show { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .caret { animation: none; } .toast { transition: none; } }
+</style>
+</head>
+<body>
+
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow"><i></i>رموز USSD</p>
+    <h1>اختصارات جوال بي وبال بي</h1>
+    <div class="switch" role="tablist" aria-label="الخدمة">
+      <button role="tab" id="tab-jawwal" data-p="jawwal" aria-selected="true">جوال بي</button>
+      <button role="tab" id="tab-palpay" data-p="palpay" aria-selected="false">بال بي</button>
+    </div>
+    <p class="chips-label">اختر الاختصار</p>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main class="inner">
+  <section class="panel" id="panel" aria-live="polite"></section>
+
+  <form class="form" id="form" autocomplete="off" hidden>
+    <h2 id="formTitle">اختصار جديد</h2>
+    <label for="inProvider">الخدمة
+      <select id="inProvider"><option value="jawwal">جوال بي</option><option value="palpay">بال بي</option></select>
+    </label>
+    <label for="inName">الاسم القصير
+      <input id="inName" type="text" placeholder="مثال: تحويل لأخي">
+    </label>
+    <label for="inTpl">الرمز الطويل
+      <input id="inTpl" class="code-in" type="text" placeholder="*XXX*{رقم الجوال}*{المبلغ}#">
+    </label>
+    <div class="quick">أضف متغيراً:
+      <button type="button" data-ins="{رقم الجوال}">رقم الجوال</button>
+      <button type="button" data-ins="{المبلغ}">المبلغ</button>
+    </div>
+    <p class="vars" id="vars"></p>
+    <p class="err" id="err" role="alert"></p>
+    <div class="form-actions">
+      <button class="btn primary" type="submit">حفظ</button>
+      <button class="btn" type="button" id="cancelBtn">إلغاء</button>
+    </div>
+  </form>
+
+  <p class="foot">
+    <span>رمزا التحويل لجوال بي وبال بي حقيقيان، وما فيه XXX مثال استبدله برمزك. الاختصارات تُحفظ في هذا المتصفح فقط. إن لم يعمل زر الاتصال على جهازك فاستخدم النسخ.</span>
+    <button class="link" type="button" id="resetBtn">استرجاع الأمثلة</button>
+  </p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  var KEY = "ussd-shortcuts-v2";
+  var EXAMPLES = [
+    { id: "e1", provider: "jawwal", name: "تحويل جوال بي", tpl: "*110*1*2002*{رقم الجوال}*{المبلغ}#" },
+    { id: "e2", provider: "jawwal", name: "الرصيد", tpl: "*XXX#" },
+    { id: "e3", provider: "palpay", name: "تحويل بال بي", tpl: "*370*1*1*{رقم الجوال}*{المبلغ}#" },
+    { id: "e4", provider: "palpay", name: "دفع فاتورة", tpl: "*XXX*{رقم الاشتراك}*{المبلغ}#" }
+  ];
+  var state = { items: [], p: "jawwal", sel: { jawwal: null, palpay: null }, vals: {}, editing: null, confirmDel: false, confirmReset: false };
+  var ui = {};
+
+  function load() {
+    try { var raw = localStorage.getItem(KEY); if (raw) { var a = JSON.parse(raw); if (Array.isArray(a)) return a; } } catch (e) {}
+    return EXAMPLES.map(function (x) { return Object.assign({}, x); });
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state.items)); } catch (e) {} }
+
+  function fieldsOf(tpl) {
+    var out = [], re = /\{([^{}]+)\}/g, m;
+    while ((m = re.exec(tpl))) { var n = m[1].trim(); if (n && out.indexOf(n) < 0) out.push(n); }
+    return out;
+  }
+  function fill(tpl, vals) {
+    return tpl.replace(/\{([^{}]+)\}/g, function (a, n) { n = n.trim(); return vals[n] ? vals[n] : "{" + n + "}"; });
+  }
+  function complete(tpl, vals) { return fieldsOf(tpl).every(function (n) { return vals[n]; }); }
+  function clean(v) {
+    return v.replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); })
+            .replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 1776); })
+            .replace(/[^\d.]/g, "");
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function $(id) { return document.getElementById(id); }
+
+  var tt;
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(tt); tt = setTimeout(function () { t.classList.remove("show"); }, 1800);
+  }
+  function copyText(text, node) {
+    function fallback() {
+      try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {}
+      toast("حدد الرمز وانسخه يدوياً");
+    }
+    try { navigator.clipboard.writeText(text).then(function () { toast("تم نسخ الرمز"); }, fallback); } catch (e) { fallback(); }
+  }
+
+  function list() { return state.items.filter(function (x) { return x.provider === state.p; }); }
+  function current() {
+    var l = list(), id = state.sel[state.p];
+    var it = l.filter(function (x) { return x.id === id; })[0];
+    if (!it && l.length) { it = l[0]; state.sel[state.p] = it.id; }
+    return it || null;
+  }
+
+  function renderChips() {
+    var box = $("chips"); box.textContent = "";
+    var cur = current();
+    list().forEach(function (it) {
+      var b = el("button", "chip", it.name); b.type = "button";
+      b.setAttribute("aria-pressed", cur && cur.id === it.id ? "true" : "false");
+      b.addEventListener("click", function () { state.sel[state.p] = it.id; state.confirmDel = false; closeForm(); render(); });
+      box.appendChild(b);
+    });
+    var add = el("button", "chip add", "+ اختصار جديد"); add.type = "button";
+    add.addEventListener("click", function () { openForm(null); });
+    box.appendChild(add);
+  }
+
+  function buildCode(node, tpl, vals) {
+    node.textContent = "";
+    tpl.split(/(\{[^{}]+\})/).forEach(function (s) {
+      if (!s) return;
+      var m = /^\{([^{}]+)\}$/.exec(s);
+      if (m) {
+        var n = m[1].trim(), v = vals[n];
+        node.appendChild(el("span", v ? "val" : "ph", v || n));
+      } else {
+        s.split("").forEach(function (ch) { node.appendChild(el("span", ch === "*" || ch === "#" ? "sym" : "num", ch)); });
+      }
+    });
+    node.appendChild(el("span", "caret"));
+  }
+
+  function updateScreen() {
+    var it = current(); if (!it || !ui.code) return;
+    var vals = state.vals[it.id] || {};
+    var ok = complete(it.tpl, vals), code = fill(it.tpl, vals);
+    buildCode(ui.code, it.tpl, vals);
+    ui.status.textContent = ok ? "جاهز" : "أكمل الحقول";
+    ui.dot.className = "dot" + (ok ? " ok" : "");
+    ui.copy.disabled = !ok;
+    ui.dial.setAttribute("aria-disabled", ok ? "false" : "true");
+    if (ok) ui.dial.href = "tel:" + encodeURIComponent(code); else ui.dial.removeAttribute("href");
+    ui.final = code;
+  }
+
+  function renderPanel() {
+    var panel = $("panel"); panel.textContent = ""; ui = {};
+    var it = current();
+    if (!it) {
+      var e = el("div", "empty", "لا توجد اختصارات في هذه الخدمة بعد.");
+      var b = el("button", "btn primary", "إضافة اختصار"); b.type = "button";
+      b.addEventListener("click", function () { openForm(null); });
+      e.appendChild(b); panel.appendChild(e); return;
+    }
+    var vals = state.vals[it.id] = state.vals[it.id] || {};
+
+    var head = el("div", "panel-head");
+    var title = el("div", "panel-title");
+    title.appendChild(el("h2", null, it.name));
+    if (/XXX/.test(it.tpl)) title.appendChild(el("span", "badge", "مثال، عدّل الرمز"));
+    head.appendChild(title);
+    var mini = el("div", "mini");
+    var edit = el("button", "link", "تعديل"); edit.type = "button";
+    edit.addEventListener("click", function () { openForm(it); });
+    var del = el("button", "link danger", state.confirmDel ? "تأكيد الحذف؟" : "حذف"); del.type = "button";
+    del.addEventListener("click", function () {
+      if (state.confirmDel) {
+        state.items = state.items.filter(function (x) { return x.id !== it.id; });
+        delete state.vals[it.id]; state.sel[state.p] = null; state.confirmDel = false;
+        save(); render(); toast("تم حذف الاختصار");
+      } else { state.confirmDel = true; renderPanel(); }
+    });
+    mini.appendChild(edit); mini.appendChild(del); head.appendChild(mini);
+    panel.appendChild(head);
+
+    var screen = el("div", "screen");
+    var top = el("div", "screen-top");
+    top.appendChild(el("span", null, "USSD"));
+    var st = el("span", "status"); var dot = el("i", "dot"); var stt = el("span", null, "");
+    st.appendChild(dot); st.appendChild(stt); top.appendChild(st);
+    var code = el("div", "code");
+    screen.appendChild(top); screen.appendChild(code); panel.appendChild(screen);
+
+    var names = fieldsOf(it.tpl);
+    if (names.length) {
+      var box = el("div", "fields");
+      names.forEach(function (n, i) {
+        var lab = el("label", "field", n);
+        lab.setAttribute("for", "f-" + it.id + "-" + i);
+        var wrap = el("div", "input-wrap");
+        var inp = document.createElement("input");
+        inp.id = "f-" + it.id + "-" + i; inp.type = "text"; inp.inputMode = "decimal"; inp.value = vals[n] || "";
+        if (n.indexOf("مبلغ") >= 0) { wrap.classList.add("has-cur"); wrap.appendChild(inp); wrap.appendChild(el("span", "cur", "₪")); }
+        else wrap.appendChild(inp);
+        inp.addEventListener("input", function () {
+          var c = clean(inp.value); if (c !== inp.value) inp.value = c;
+          vals[n] = c; updateScreen();
+        });
+        lab.appendChild(wrap); box.appendChild(lab);
+      });
+      panel.appendChild(box);
+    }
+
+    var act = el("div", "actions");
+    var copy = el("button", "btn primary", "نسخ الرمز"); copy.type = "button";
+    copy.addEventListener("click", function () { copyText(ui.final, ui.code); });
+    var dial = el("a", "btn", "اتصال");
+    dial.addEventListener("click", function (ev) { if (dial.getAttribute("aria-disabled") === "true") ev.preventDefault(); });
+    var clr = el("button", "btn", "مسح الحقول"); clr.type = "button";
+    clr.addEventListener("click", function () { state.vals[it.id] = {}; renderPanel(); });
+    act.appendChild(copy); act.appendChild(dial); act.appendChild(clr); panel.appendChild(act);
+
+    ui.code = code; ui.status = stt; ui.dot = dot; ui.copy = copy; ui.dial = dial;
+    updateScreen();
+  }
+
+  function render() {
+    document.documentElement.setAttribute("data-p", state.p);
+    $("tab-jawwal").setAttribute("aria-selected", state.p === "jawwal");
+    $("tab-palpay").setAttribute("aria-selected", state.p === "palpay");
+    renderChips(); renderPanel();
+  }
+
+  /* form */
+  function showVars() {
+    var n = fieldsOf($("inTpl").value);
+    $("vars").textContent = n.length ? "المتغيرات التي ستُطلب: " + n.join("، ") : "رمز ثابت بلا متغيرات.";
+  }
+  function openForm(it) {
+    state.editing = it ? it.id : null;
+    $("formTitle").textContent = it ? "تعديل الاختصار" : "اختصار جديد";
+    $("inProvider").value = it ? it.provider : state.p;
+    $("inName").value = it ? it.name : "";
+    $("inTpl").value = it ? it.tpl : "";
+    $("err").textContent = ""; showVars();
+    $("form").hidden = false;
+    try { $("form").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+  }
+  function closeForm() { $("form").hidden = true; state.editing = null; }
+
+  document.querySelectorAll(".switch button").forEach(function (b) {
+    b.addEventListener("click", function () { state.p = b.dataset.p; state.confirmDel = false; closeForm(); render(); });
+  });
+  $("inTpl").addEventListener("input", showVars);
+  document.querySelectorAll("[data-ins]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var i = $("inTpl"), s = i.selectionStart == null ? i.value.length : i.selectionStart, e = i.selectionEnd == null ? s : i.selectionEnd;
+      i.value = i.value.slice(0, s) + b.dataset.ins + i.value.slice(e);
+      var pos = s + b.dataset.ins.length; i.focus(); try { i.setSelectionRange(pos, pos); } catch (x) {}
+      showVars();
+    });
+  });
+  $("cancelBtn").addEventListener("click", closeForm);
+  $("form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var name = $("inName").value.trim(), tpl = $("inTpl").value.trim(), prov = $("inProvider").value, err = $("err");
+    if (!name) { err.textContent = "اكتب اسماً قصيراً للاختصار."; return; }
+    if (!/^[*#0-9{}؀-ۿ\sA-Za-z_-]+$/.test(tpl) || tpl.charAt(0) !== "*" || tpl.slice(-1) !== "#") {
+      err.textContent = "الرمز يبدأ بـ * وينتهي بـ # مثل *123*{رقم الجوال}#"; return;
+    }
+    var id;
+    if (state.editing) {
+      var it = state.items.filter(function (x) { return x.id === state.editing; })[0];
+      if (it) { it.name = name; it.tpl = tpl; it.provider = prov; id = it.id; state.vals[id] = {}; }
+    }
+    if (!id) { id = "u" + Date.now(); state.items.push({ id: id, provider: prov, name: name, tpl: tpl }); }
+    state.p = prov; state.sel[prov] = id; state.confirmDel = false;
+    save(); closeForm(); render();
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+    toast("تم حفظ الاختصار");
+  });
+  $("resetBtn").addEventListener("click", function () {
+    var b = $("resetBtn");
+    if (!state.confirmReset) { state.confirmReset = true; b.textContent = "تأكيد: سيُحذف ما أضفته"; return; }
+    state.confirmReset = false; b.textContent = "استرجاع الأمثلة";
+    state.items = EXAMPLES.map(function (x) { return Object.assign({}, x); });
+    state.vals = {}; state.sel = { jawwal: null, palpay: null };
+    save(); closeForm(); render(); toast("تم استرجاع الأمثلة");
+  });
+
+  state.items = load();
+  render();
+})();
+</script>
+
+</body>
+</html>
