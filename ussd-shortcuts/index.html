@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>اختصارات جوال بي وبال بي</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#d4430f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="اختصارات USSD">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 /* Layout: colored hero (title, provider switch, shortcut chips) with a dialer panel overlapping its bottom edge; form opens on demand */
@@ -429,6 +435,9 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
 
   state.items = load();
   render();
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
 })();
 </script>
 
