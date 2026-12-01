@@ -103,6 +103,15 @@ h1 { font-family: var(--font-head); font-weight: 800; font-size: 1.75rem; line-h
 .lock-card .btn.primary { grid-column: auto; }
 .lock-card .err { text-align: center; }
 .lock-card .link { align-self: center; }
+.favs { margin: 0 0 14px; }
+.favs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .85rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+.favs-head .link { padding: 2px 6px; }
+.favs-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.fav { border: 1.5px solid transparent; background: var(--acc-soft); color: var(--acc-ink); font-weight: 700; font-size: .92rem; padding: 6px 14px; border-radius: 999px; }
+.fav[aria-pressed="true"] { background: var(--acc); color: #fff; }
+.fav.add { background: transparent; border: 1.5px dashed var(--line); color: var(--muted); font-weight: 600; }
+.fav.editing::after { content: " \270E"; }
+.cform .pick { align-self: flex-start; }
 .chips-label { margin: 18px 0 8px; font-size: .82rem; opacity: .85; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { border: 1.5px solid transparent; background: rgba(255,255,255,.17); color: #fff; font-weight: 600; font-size: .95rem; padding: 7px 14px; border-radius: 999px; }
@@ -213,6 +222,23 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
       <button class="btn" type="button" id="cancelBtn">إلغاء</button>
     </div>
   </form>
+
+  <form class="form cform" id="cform" autocomplete="off" hidden>
+    <h2 id="cformTitle">جهة اتصال مفضلة</h2>
+    <button class="btn pick" type="button" id="pickBtn">اختيار من جهات الاتصال</button>
+    <label for="cName">الاسم
+      <input id="cName" type="text" placeholder="مثال: أخي أحمد">
+    </label>
+    <label for="cNum">رقم الجوال
+      <input id="cNum" class="code-in" type="text" inputmode="tel" placeholder="0599123456">
+    </label>
+    <p class="err" id="cErr" role="alert"></p>
+    <div class="form-actions">
+      <button class="btn primary" type="submit">حفظ</button>
+      <button class="btn" type="button" id="cCancel">إلغاء</button>
+      <button class="link danger" type="button" id="cDelete" hidden>حذف</button>
+    </div>
+  </form>
 </main>
 <div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
   <form class="lock-card" id="lockForm" autocomplete="off">
@@ -237,7 +263,7 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
 (function () {
   var KEY = "ussd-shortcuts-v2";
   var EXAMPLES = [];
-  var state = { items: [], p: "jawwal", sel: { jawwal: null, palpay: null }, vals: {}, editing: null, confirmDel: false, confirmReset: false };
+  var state = { items: [], contacts: [], favEdit: false, editingC: null, cDel: false, p: "jawwal", sel: { jawwal: null, palpay: null }, vals: {}, editing: null, confirmDel: false, confirmReset: false };
   var ui = {};
 
   var OLD = KEY, VK = "ussd-vault-v1", ITER = 250000, IDLE_MS = 120000, HIDE_MS = 60000;
@@ -253,7 +279,7 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
   }
   function seal() {
     var iv = crypto.getRandomValues(new Uint8Array(12));
-    return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, vault.key, new TextEncoder().encode(JSON.stringify(state.items))).then(function (ct) {
+    return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, vault.key, new TextEncoder().encode(JSON.stringify({ v: 2, items: state.items, contacts: state.contacts }))).then(function (ct) {
       localStorage.setItem(VK, JSON.stringify({ v: 1, iter: vault.iter, salt: b64(vault.salt), iv: b64(iv), data: b64(ct) }));
     });
   }
@@ -266,9 +292,11 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
     var o = JSON.parse(localStorage.getItem(VK)), salt = unb64(o.salt);
     return derive(pw, salt, o.iter).then(function (key) {
       return crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(o.iv) }, key, unb64(o.data)).then(function (pt) {
-        var items = JSON.parse(new TextDecoder().decode(pt));
-        if (!Array.isArray(items)) throw new Error("bad");
-        vault.key = key; vault.salt = salt; vault.iter = o.iter; state.items = items;
+        var data = JSON.parse(new TextDecoder().decode(pt));
+        var items = Array.isArray(data) ? data : data && data.items;
+        var contacts = Array.isArray(data) ? [] : (data && data.contacts) || [];
+        if (!Array.isArray(items) || !Array.isArray(contacts)) throw new Error("bad");
+        vault.key = key; vault.salt = salt; vault.iter = o.iter; state.items = items; state.contacts = contacts;
       });
     });
   }
@@ -277,6 +305,7 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
     vault.salt = crypto.getRandomValues(new Uint8Array(16)); vault.iter = ITER;
     return derive(pw, vault.salt, ITER).then(function (key) {
       vault.key = key;
+      state.contacts = [];
       state.items = old || EXAMPLES.map(function (x) { return Object.assign({}, x); });
       return seal();
     }).then(function () { try { localStorage.removeItem(OLD); } catch (e) {} });
@@ -308,8 +337,8 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
     if (!vault.key) return;
     clearTimeout(idleT);
     vault.key = null; vault.salt = null;
-    state.items = []; state.vals = {}; state.sel = { jawwal: null, palpay: null }; state.confirmDel = false;
-    closeForm(); render(); showLock("unlock");
+    state.items = []; state.contacts = []; state.vals = {}; state.sel = { jawwal: null, palpay: null }; state.confirmDel = false; state.favEdit = false;
+    closeForm(); closeCForm(); render(); showLock("unlock");
   }
   function afterUnlock() { $("lock").hidden = true; $("pw").value = ""; $("pw2").value = ""; render(); resetIdle(); }
 
@@ -345,7 +374,7 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
     $("forgot").addEventListener("click", function () {
       if (!forgotArmed) { forgotArmed = true; $("forgot").textContent = "اضغط مرة أخرى لحذف كل الاختصارات"; return; }
       try { localStorage.removeItem(VK); localStorage.removeItem(OLD); } catch (e) {}
-      state.items = []; showLock("setup");
+      state.items = []; state.contacts = []; showLock("setup");
     });
     $("lockCancel").addEventListener("click", function () { $("lock").hidden = true; });
     $("lockNow").addEventListener("click", lockNow);
@@ -442,6 +471,76 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
     ui.final = code;
   }
 
+  function phoneFieldOf(names) {
+    for (var i = 0; i < names.length; i++) if (/جوال|هاتف|موبايل|رقم|محفظة/.test(names[i]) && names[i].indexOf("مبلغ") < 0) return names[i];
+    return null;
+  }
+  function normPhone(v) {
+    var d = clean(String(v || "")); if (!d) return "";
+    if (d.indexOf("00972") === 0) d = d.slice(5); else if (d.indexOf("972") === 0 && d.length > 9) d = d.slice(3);
+    if (d.charAt(0) !== "0" && d.length === 9) d = "0" + d;
+    return d;
+  }
+  function buildFavs(inp, field, vals) {
+    var box = el("div", "favs");
+    var head = el("div", "favs-head");
+    head.appendChild(el("span", null, "المفضلة"));
+    if (state.contacts.length) {
+      var ed = el("button", "link", state.favEdit ? "تم" : "تعديل"); ed.type = "button";
+      ed.addEventListener("click", function () { state.favEdit = !state.favEdit; renderPanel(); });
+      head.appendChild(ed);
+    }
+    box.appendChild(head);
+    var row = el("div", "favs-row");
+    state.contacts.forEach(function (c) {
+      var b = el("button", "fav" + (state.favEdit ? " editing" : ""), c.name); b.type = "button";
+      b.setAttribute("aria-pressed", !state.favEdit && vals[field] === c.number ? "true" : "false");
+      b.addEventListener("click", function () {
+        if (state.favEdit) { openCForm(c); return; }
+        inp.value = c.number; vals[field] = c.number; renderPanel();
+      });
+      row.appendChild(b);
+    });
+    var add = el("button", "fav add", "+ إضافة"); add.type = "button";
+    add.addEventListener("click", function () { openCForm(null); });
+    row.appendChild(add);
+    box.appendChild(row);
+    return box;
+  }
+  function openCForm(c) {
+    state.editingC = c ? c.id : null; state.cDel = false;
+    $("cformTitle").textContent = c ? "تعديل جهة الاتصال" : "جهة اتصال مفضلة";
+    $("cName").value = c ? c.name : ""; $("cNum").value = c ? c.number : ""; $("cErr").textContent = "";
+    $("cDelete").hidden = !c; $("cDelete").textContent = "حذف";
+    $("cform").hidden = false;
+    try { $("cform").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+  }
+  function closeCForm() { $("cform").hidden = true; state.editingC = null; state.cDel = false; }
+  function fillContact(name, number) {
+    var n = normPhone(number);
+    if (!n) { toast("هذه الجهة بلا رقم"); return; }
+    if (name) $("cName").value = String(name).trim();
+    $("cNum").value = n; $("cErr").textContent = "";
+  }
+  function pickFromPhone() {
+    var C = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Contacts;
+    function fail() { toast("تعذر فتح جهات الاتصال. اكتب الاسم والرقم يدوياً"); }
+    if (navigator.contacts && navigator.contacts.select) {
+      navigator.contacts.select(["name", "tel"], { multiple: false }).then(function (r) {
+        if (r && r[0]) fillContact(r[0].name && r[0].name[0], r[0].tel && r[0].tel[0]);
+      }).catch(fail);
+    } else if (C && C.pickContact) {
+      var opts = { projection: { name: true, phones: true } };
+      var show = function (r) {
+        var c = r && r.contact; if (!c) return;
+        fillContact(c.name && (c.name.display || c.name.given), c.phones && c.phones[0] && c.phones[0].number);
+      };
+      C.pickContact(opts).then(show).catch(function () {
+        if (C.requestPermissions) C.requestPermissions().then(function () { return C.pickContact(opts); }).then(show).catch(fail); else fail();
+      });
+    } else fail();
+  }
+
   function renderPanel() {
     var panel = $("panel"); panel.textContent = ""; ui = {};
     var it = current();
@@ -482,12 +581,13 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
 
     var names = fieldsOf(it.tpl);
     if (names.length) {
-      var box = el("div", "fields");
+      var box = el("div", "fields"); var inputs = {};
       names.forEach(function (n, i) {
         var lab = el("label", "field", n);
         lab.setAttribute("for", "f-" + it.id + "-" + i);
         var wrap = el("div", "input-wrap");
         var inp = document.createElement("input");
+        inputs[n] = inp;
         inp.id = "f-" + it.id + "-" + i; inp.type = "text"; inp.inputMode = "decimal"; inp.value = vals[n] || "";
         if (n.indexOf("مبلغ") >= 0) { wrap.classList.add("has-cur"); wrap.appendChild(inp); wrap.appendChild(el("span", "cur", "₪")); }
         else wrap.appendChild(inp);
@@ -498,6 +598,8 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
         lab.appendChild(wrap); box.appendChild(lab);
       });
       panel.appendChild(box);
+      var phoneField = phoneFieldOf(names);
+      if (phoneField) panel.appendChild(buildFavs(inputs[phoneField], phoneField, vals));
     }
 
     var act = el("div", "actions");
@@ -568,6 +670,23 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
     save(); closeForm(); render();
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
     toast("تم حفظ الاختصار");
+  });
+  $("pickBtn").addEventListener("click", pickFromPhone);
+  $("cCancel").addEventListener("click", closeCForm);
+  $("cform").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var name = $("cName").value.trim(), num = normPhone($("cNum").value), err = $("cErr");
+    if (!name) { err.textContent = "اكتب اسماً للجهة."; return; }
+    if (num.length < 7) { err.textContent = "اكتب رقم جوال صحيحاً."; return; }
+    var c = state.editingC && state.contacts.filter(function (x) { return x.id === state.editingC; })[0];
+    if (c) { c.name = name; c.number = num; } else state.contacts.push({ id: "c" + Date.now(), name: name, number: num });
+    save(); closeCForm(); renderPanel(); toast("تم حفظ جهة الاتصال");
+  });
+  $("cDelete").addEventListener("click", function () {
+    if (!state.cDel) { state.cDel = true; $("cDelete").textContent = "تأكيد الحذف؟"; return; }
+    state.contacts = state.contacts.filter(function (x) { return x.id !== state.editingC; });
+    if (!state.contacts.length) state.favEdit = false;
+    save(); closeCForm(); renderPanel(); toast("تم حذف جهة الاتصال");
   });
   render();
   initLock();

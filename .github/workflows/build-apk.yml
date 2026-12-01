@@ -34,7 +34,7 @@ jobs:
         working-directory: app
         run: |
           npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor-community/contacts@7
           cat > capacitor.config.json <<'JSON'
           {
             "appId": "com.ussd.shortcuts",
