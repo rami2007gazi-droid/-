@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>اختصارات جوال بي وبال بي</title>
-<meta name="theme-color" content="#d4430f">
+<meta name="theme-color" content="#4a8a12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="اختصارات USSD">
@@ -21,8 +21,8 @@
   --muted: #5b646c;
   --line: #d9dfe2;
   --danger: #b42318;
-  --j-acc: #d4430f; --j-ink: #b3380a; --j-soft: #fde9e0; --j-screen: #ff9b73;
-  --p-acc: #0a7d74; --p-ink: #086a62; --p-soft: #dcf1ee; --p-screen: #4fd8cb;
+  --j-acc: #4a8a12; --j-ink: #3d7410; --j-soft: #e6f3d3; --j-screen: #a8e05a;
+  --p-acc: #6a2a82; --p-ink: #6a2a82; --p-soft: #f1e3f7; --p-screen: #ffa63d;
   --acc: var(--j-acc); --acc-ink: var(--j-ink); --acc-soft: var(--j-soft); --screen-acc: var(--j-screen);
   --screen: #0f1418; --screen-fg: #eef1f3; --screen-mut: #7d8993;
   --font-head: "Cairo", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
@@ -32,15 +32,15 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #101417; --surface: #1a2024; --fg: #eceff1; --muted: #9aa4ab; --line: #2f373d; --danger: #ff8d82;
-    --j-acc: #a3360c; --j-ink: #ff9b73; --j-soft: #35201a;
-    --p-acc: #0b6a63; --p-ink: #5fd8cc; --p-soft: #14302d;
+    --j-acc: #3b6c11; --j-ink: #a8e05a; --j-soft: #1f2e12;
+    --p-acc: #56226b; --p-ink: #e0b0f5; --p-soft: #2c1838;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #101417; --surface: #1a2024; --fg: #eceff1; --muted: #9aa4ab; --line: #2f373d; --danger: #ff8d82;
-  --j-acc: #a3360c; --j-ink: #ff9b73; --j-soft: #35201a;
-  --p-acc: #0b6a63; --p-ink: #5fd8cc; --p-soft: #14302d;
+  --j-acc: #3b6c11; --j-ink: #a8e05a; --j-soft: #1f2e12;
+  --p-acc: #56226b; --p-ink: #e0b0f5; --p-soft: #2c1838;
   color-scheme: dark;
 }
 :root[data-p="jawwal"] { --acc: var(--j-acc); --acc-ink: var(--j-ink); --acc-soft: var(--j-soft); --screen-acc: var(--j-screen); }
@@ -84,7 +84,7 @@ h1 { font-family: var(--font-head); font-weight: 800; font-size: 1.75rem; line-h
 .switch button[aria-selected="true"] { background: #fff; color: var(--acc); }
 .switch img { width: 28px; height: 28px; border-radius: 8px; flex: none; }
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.hero-logo { width: 64px; height: 64px; border-radius: 16px; flex: none; box-shadow: 0 8px 18px -8px rgba(0,0,0,.5); }
+.hero-logo { width: 64px; height: 64px; border-radius: 16px; flex: none; box-shadow: 0 8px 18px -8px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.4); }
 .chips-label { margin: 18px 0 8px; font-size: .82rem; opacity: .85; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { border: 1.5px solid transparent; background: rgba(255,255,255,.17); color: #fff; font-weight: 600; font-size: .95rem; padding: 7px 14px; border-radius: 999px; }
