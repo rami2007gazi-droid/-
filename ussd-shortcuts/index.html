@@ -47,6 +47,7 @@
 :root[data-p="palpay"] { --acc: var(--p-acc); --acc-ink: var(--p-ink); --acc-soft: var(--p-soft); --screen-acc: var(--p-screen); }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   margin: 0; background: var(--bg); color: var(--fg);
   font-family: var(--font-body); font-size: 16px; line-height: 1.6; direction: rtl;
@@ -85,6 +86,23 @@ h1 { font-family: var(--font-head); font-weight: 800; font-size: 1.75rem; line-h
 .switch img { width: 28px; height: 28px; border-radius: 8px; flex: none; }
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .hero-logo { width: 64px; height: 64px; border-radius: 16px; flex: none; box-shadow: 0 8px 18px -8px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.4); }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.top-row .eyebrow { margin: 0; }
+.top-btns { display: flex; gap: 6px; }
+.iconbtn { border: 0; background: rgba(0,0,0,.24); color: #fff; font-weight: 600; font-size: .8rem; padding: 5px 12px; border-radius: 999px; }
+.lock { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; overflow-y: auto; background: var(--acc); direction: rtl;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.lock::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, rgba(255,255,255,.25) 1.6px, transparent 1.8px); background-size: 24px 24px; }
+.lock-card { position: relative; width: 100%; max-width: 380px; background: var(--surface); border-radius: 24px; padding: 24px 20px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 48px -20px rgba(0,0,0,.5); }
+.lock-logo { width: 64px; height: 64px; border-radius: 16px; align-self: center; }
+.lock-card h2 { font-family: var(--font-head); font-weight: 800; font-size: 1.35rem; margin: 0; text-align: center; }
+.lock-sub { margin: 0; text-align: center; color: var(--muted); font-size: .9rem; }
+.lock-card label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.lock-card input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); font-size: 1.05rem; }
+.lock-card input:focus { border-color: var(--acc); }
+.lock-card .btn.primary { grid-column: auto; }
+.lock-card .err { text-align: center; }
+.lock-card .link { align-self: center; }
 .chips-label { margin: 18px 0 8px; font-size: .82rem; opacity: .85; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { border: 1.5px solid transparent; background: rgba(255,255,255,.17); color: #fff; font-weight: 600; font-size: .95rem; padding: 7px 14px; border-radius: 999px; }
@@ -143,7 +161,6 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
 .form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .form-actions .btn.primary { grid-column: auto; flex: 1 1 160px; font-size: 1rem; }
 
-.foot { font-size: .8rem; color: var(--muted); margin: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .toast { position: fixed; inset-inline: 0; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); margin-inline: auto; width: max-content; max-width: calc(100% - 32px); background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: .9rem; opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none; z-index: 20; }
 .toast.show { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .caret { animation: none; } .toast { transition: none; } }
@@ -154,7 +171,13 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
 
 <header class="hero">
   <div class="inner">
-    <p class="eyebrow"><i></i>رموز USSD</p>
+    <div class="top-row">
+      <p class="eyebrow"><i></i>رموز USSD</p>
+      <div class="top-btns">
+        <button class="iconbtn" id="chgPw" type="button">كلمة المرور</button>
+        <button class="iconbtn" id="lockNow" type="button">قفل</button>
+      </div>
+    </div>
     <div class="title-row"><h1>اختصارات جوال بي وبال بي</h1><img class="hero-logo" id="heroLogo" src="logo-jawwal.png" alt="جوال بي"></div>
     <div class="switch" role="tablist" aria-label="الخدمة">
       <button role="tab" id="tab-jawwal" data-p="jawwal" aria-selected="true"><img src="logo-jawwal.png" alt="">جوال بي</button>
@@ -191,6 +214,23 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
     </div>
   </form>
 </main>
+<div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <form class="lock-card" id="lockForm" autocomplete="off">
+    <img class="lock-logo" src="icon-192.png" alt="">
+    <h2 id="lockTitle">التطبيق مقفل</h2>
+    <p class="lock-sub" id="lockSub"></p>
+    <label for="pw">كلمة المرور
+      <input id="pw" type="password" autocomplete="current-password">
+    </label>
+    <label for="pw2" id="pw2wrap">تأكيد كلمة المرور
+      <input id="pw2" type="password" autocomplete="new-password">
+    </label>
+    <p class="err" id="lockErr" role="alert"></p>
+    <button class="btn primary" id="lockBtn" type="submit">فتح</button>
+    <button class="link" id="forgot" type="button">نسيت كلمة المرور؟</button>
+    <button class="link" id="lockCancel" type="button" hidden>إلغاء</button>
+  </form>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -205,11 +245,122 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
   var state = { items: [], p: "jawwal", sel: { jawwal: null, palpay: null }, vals: {}, editing: null, confirmDel: false, confirmReset: false };
   var ui = {};
 
-  function load() {
-    try { var raw = localStorage.getItem(KEY); if (raw) { var a = JSON.parse(raw); if (Array.isArray(a)) return a; } } catch (e) {}
-    return EXAMPLES.map(function (x) { return Object.assign({}, x); });
+  var OLD = KEY, VK = "ussd-vault-v1", ITER = 250000, IDLE_MS = 120000, HIDE_MS = 60000;
+  var vault = { key: null, salt: null, iter: ITER };
+  var lockMode = "unlock", fails = 0, lockedUntil = 0, idleT = null, hiddenAt = 0, forgotArmed = false;
+
+  function b64(buf) { var a = new Uint8Array(buf), s = ""; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+  function unb64(t) { var b = atob(t), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function derive(pw, salt, iter) {
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]).then(function (km) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: iter, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    });
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state.items)); } catch (e) {} }
+  function seal() {
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, vault.key, new TextEncoder().encode(JSON.stringify(state.items))).then(function (ct) {
+      localStorage.setItem(VK, JSON.stringify({ v: 1, iter: vault.iter, salt: b64(vault.salt), iv: b64(iv), data: b64(ct) }));
+    });
+  }
+  function save() { if (vault.key) seal().catch(function () { toast("تعذر حفظ البيانات"); }); }
+  function readOld() {
+    try { var raw = localStorage.getItem(OLD); if (raw) { var a = JSON.parse(raw); if (Array.isArray(a) && a.length) return a; } } catch (e) {}
+    return null;
+  }
+  function unlockWith(pw) {
+    var o = JSON.parse(localStorage.getItem(VK)), salt = unb64(o.salt);
+    return derive(pw, salt, o.iter).then(function (key) {
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(o.iv) }, key, unb64(o.data)).then(function (pt) {
+        var items = JSON.parse(new TextDecoder().decode(pt));
+        if (!Array.isArray(items)) throw new Error("bad");
+        vault.key = key; vault.salt = salt; vault.iter = o.iter; state.items = items;
+      });
+    });
+  }
+  function setupWith(pw) {
+    var old = readOld();
+    vault.salt = crypto.getRandomValues(new Uint8Array(16)); vault.iter = ITER;
+    return derive(pw, vault.salt, ITER).then(function (key) {
+      vault.key = key;
+      state.items = old || EXAMPLES.map(function (x) { return Object.assign({}, x); });
+      return seal();
+    }).then(function () { try { localStorage.removeItem(OLD); } catch (e) {} });
+  }
+  function changeWith(pw) {
+    vault.salt = crypto.getRandomValues(new Uint8Array(16)); vault.iter = ITER;
+    return derive(pw, vault.salt, ITER).then(function (key) { vault.key = key; return seal(); });
+  }
+
+  function showLock(mode) {
+    lockMode = mode; forgotArmed = false;
+    $("lock").hidden = false;
+    $("pw").value = ""; $("pw2").value = ""; $("lockErr").textContent = "";
+    var setup = mode !== "unlock";
+    $("pw2wrap").hidden = !setup;
+    $("pw").setAttribute("autocomplete", setup ? "new-password" : "current-password");
+    $("lockTitle").textContent = mode === "setup" ? "أنشئ كلمة مرور" : mode === "change" ? "كلمة مرور جديدة" : "التطبيق مقفل";
+    $("lockSub").textContent = mode === "setup"
+      ? (readOld() ? "سيتم تشفير اختصاراتك الحالية بها. لا يمكن استرجاعها إذا نسيتها." : "تحمي الاختصارات وتشفّرها على هذا الجهاز. لا يمكن استرجاعها إذا نسيتها.")
+      : mode === "change" ? "ستُعاد حماية الاختصارات بكلمة المرور الجديدة."
+      : "اكتب كلمة المرور لفتح الاختصارات.";
+    $("lockBtn").textContent = mode === "unlock" ? "فتح" : "حفظ";
+    $("forgot").hidden = mode !== "unlock"; $("forgot").textContent = "نسيت كلمة المرور؟";
+    $("lockCancel").hidden = mode !== "change";
+    setTimeout(function () { try { $("pw").focus(); } catch (e) {} }, 60);
+  }
+  function resetIdle() { clearTimeout(idleT); if (vault.key) idleT = setTimeout(lockNow, IDLE_MS); }
+  function lockNow() {
+    if (!vault.key) return;
+    clearTimeout(idleT);
+    vault.key = null; vault.salt = null;
+    state.items = []; state.vals = {}; state.sel = { jawwal: null, palpay: null }; state.confirmDel = false;
+    closeForm(); render(); showLock("unlock");
+  }
+  function afterUnlock() { $("lock").hidden = true; $("pw").value = ""; $("pw2").value = ""; render(); resetIdle(); }
+
+  function initLock() {
+    if (!(window.crypto && crypto.subtle)) {
+      showLock("unlock"); $("lockTitle").textContent = "التشفير غير متاح";
+      $("lockSub").textContent = "افتح الصفحة من رابط https أو من التطبيق ليعمل التشفير.";
+      $("lockBtn").disabled = true; $("forgot").hidden = true; $("pw").disabled = true; return;
+    }
+    var has = false; try { has = !!localStorage.getItem(VK); } catch (e) {}
+    showLock(has ? "unlock" : "setup");
+    $("lockForm").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var pw = $("pw").value, err = $("lockErr"), btn = $("lockBtn");
+      if (lockMode === "unlock") {
+        var wait = lockedUntil - Date.now();
+        if (wait > 0) { err.textContent = "انتظر " + Math.ceil(wait / 1000) + " ثانية ثم حاول."; return; }
+        if (!pw) { err.textContent = "اكتب كلمة المرور."; return; }
+        btn.disabled = true;
+        unlockWith(pw).then(function () { fails = 0; afterUnlock(); }, function () {
+          fails++; if (fails >= 3) lockedUntil = Date.now() + Math.min(30, Math.pow(2, fails - 2)) * 1000;
+          err.textContent = "كلمة المرور غير صحيحة."; $("pw").value = "";
+        }).then(function () { btn.disabled = false; });
+        return;
+      }
+      if (pw.length < 4) { err.textContent = "كلمة المرور ٤ أحرف أو أرقام على الأقل."; return; }
+      if (pw !== $("pw2").value) { err.textContent = "التأكيد لا يطابق كلمة المرور."; return; }
+      btn.disabled = true;
+      (lockMode === "setup" ? setupWith(pw) : changeWith(pw)).then(function () {
+        var wasChange = lockMode === "change"; fails = 0; afterUnlock(); if (wasChange) toast("تم تغيير كلمة المرور");
+      }, function () { err.textContent = "تعذر الحفظ على هذا الجهاز."; }).then(function () { btn.disabled = false; });
+    });
+    $("forgot").addEventListener("click", function () {
+      if (!forgotArmed) { forgotArmed = true; $("forgot").textContent = "اضغط مرة أخرى لحذف كل الاختصارات"; return; }
+      try { localStorage.removeItem(VK); localStorage.removeItem(OLD); } catch (e) {}
+      state.items = []; showLock("setup");
+    });
+    $("lockCancel").addEventListener("click", function () { $("lock").hidden = true; });
+    $("lockNow").addEventListener("click", lockNow);
+    $("chgPw").addEventListener("click", function () { if (vault.key) showLock("change"); });
+    ["pointerdown", "keydown", "input"].forEach(function (t) { document.addEventListener(t, resetIdle, true); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (vault.key && hiddenAt && Date.now() - hiddenAt > HIDE_MS) lockNow();
+    });
+  }
 
   function fieldsOf(tpl) {
     var out = [], re = /\{([^{}]+)\}/g, m;
@@ -423,8 +574,8 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
     toast("تم حفظ الاختصار");
   });
-  state.items = load();
   render();
+  initLock();
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
     navigator.serviceWorker.register("sw.js").catch(function () {});
   }
