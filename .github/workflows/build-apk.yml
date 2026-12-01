@@ -28,7 +28,7 @@ jobs:
       - name: Prepare web files
         run: |
           mkdir -p app/www
-          cp ussd-shortcuts/index.html ussd-shortcuts/manifest.webmanifest ussd-shortcuts/icon-*.png app/www/
+          cp ussd-shortcuts/index.html ussd-shortcuts/manifest.webmanifest ussd-shortcuts/icon-*.png ussd-shortcuts/logo-*.png app/www/
 
       - name: Create Android project
         working-directory: app

@@ -80,8 +80,11 @@ button { cursor: pointer; }
 .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #fff; }
 h1 { font-family: var(--font-head); font-weight: 800; font-size: 1.75rem; line-height: 1.25; margin: 0; text-wrap: balance; }
 .switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(0,0,0,.24); margin-top: 18px; }
-.switch button { border: 0; background: transparent; color: #fff; font-weight: 700; padding: 10px; border-radius: 10px; }
+.switch button { display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: transparent; color: #fff; font-weight: 700; padding: 10px; border-radius: 10px; }
 .switch button[aria-selected="true"] { background: #fff; color: var(--acc); }
+.switch img { width: 28px; height: 28px; border-radius: 8px; flex: none; }
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hero-logo { width: 64px; height: 64px; border-radius: 16px; flex: none; box-shadow: 0 8px 18px -8px rgba(0,0,0,.5); }
 .chips-label { margin: 18px 0 8px; font-size: .82rem; opacity: .85; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { border: 1.5px solid transparent; background: rgba(255,255,255,.17); color: #fff; font-weight: 600; font-size: .95rem; padding: 7px 14px; border-radius: 999px; }
@@ -152,10 +155,10 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
 <header class="hero">
   <div class="inner">
     <p class="eyebrow"><i></i>رموز USSD</p>
-    <h1>اختصارات جوال بي وبال بي</h1>
+    <div class="title-row"><h1>اختصارات جوال بي وبال بي</h1><img class="hero-logo" id="heroLogo" src="logo-jawwal.png" alt="جوال بي"></div>
     <div class="switch" role="tablist" aria-label="الخدمة">
-      <button role="tab" id="tab-jawwal" data-p="jawwal" aria-selected="true">جوال بي</button>
-      <button role="tab" id="tab-palpay" data-p="palpay" aria-selected="false">بال بي</button>
+      <button role="tab" id="tab-jawwal" data-p="jawwal" aria-selected="true"><img src="logo-jawwal.png" alt="">جوال بي</button>
+      <button role="tab" id="tab-palpay" data-p="palpay" aria-selected="false"><img src="logo-palpay.png" alt="">بال بي</button>
     </div>
     <p class="chips-label">اختر الاختصار</p>
     <div class="chips" id="chips"></div>
@@ -187,11 +190,6 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
       <button class="btn" type="button" id="cancelBtn">إلغاء</button>
     </div>
   </form>
-
-  <p class="foot">
-    <span>رمزا التحويل لجوال بي وبال بي حقيقيان، وما فيه XXX مثال استبدله برمزك. الاختصارات تُحفظ في هذا المتصفح فقط. إن لم يعمل زر الاتصال على جهازك فاستخدم النسخ.</span>
-    <button class="link" type="button" id="resetBtn">استرجاع الأمثلة</button>
-  </p>
 </main>
 <div class="toast" id="toast" role="status"></div>
 
@@ -373,6 +371,7 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
     document.documentElement.setAttribute("data-p", state.p);
     $("tab-jawwal").setAttribute("aria-selected", state.p === "jawwal");
     $("tab-palpay").setAttribute("aria-selected", state.p === "palpay");
+    var hl = $("heroLogo"); hl.src = state.p === "jawwal" ? "logo-jawwal.png" : "logo-palpay.png"; hl.alt = state.p === "jawwal" ? "جوال بي" : "بال بي";
     renderChips(); renderPanel();
   }
 
@@ -424,15 +423,6 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
     toast("تم حفظ الاختصار");
   });
-  $("resetBtn").addEventListener("click", function () {
-    var b = $("resetBtn");
-    if (!state.confirmReset) { state.confirmReset = true; b.textContent = "تأكيد: سيُحذف ما أضفته"; return; }
-    state.confirmReset = false; b.textContent = "استرجاع الأمثلة";
-    state.items = EXAMPLES.map(function (x) { return Object.assign({}, x); });
-    state.vals = {}; state.sel = { jawwal: null, palpay: null };
-    save(); closeForm(); render(); toast("تم استرجاع الأمثلة");
-  });
-
   state.items = load();
   render();
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
