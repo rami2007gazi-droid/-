@@ -236,12 +236,7 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
 <script>
 (function () {
   var KEY = "ussd-shortcuts-v2";
-  var EXAMPLES = [
-    { id: "e1", provider: "jawwal", name: "تحويل جوال بي", tpl: "*110*1*2002*{رقم الجوال}*{المبلغ}#" },
-    { id: "e2", provider: "jawwal", name: "الرصيد", tpl: "*XXX#" },
-    { id: "e3", provider: "palpay", name: "تحويل بال بي", tpl: "*370*1*1*{رقم الجوال}*{المبلغ}#" },
-    { id: "e4", provider: "palpay", name: "دفع فاتورة", tpl: "*XXX*{رقم الاشتراك}*{المبلغ}#" }
-  ];
+  var EXAMPLES = [];
   var state = { items: [], p: "jawwal", sel: { jawwal: null, palpay: null }, vals: {}, editing: null, confirmDel: false, confirmReset: false };
   var ui = {};
 
@@ -451,7 +446,7 @@ main { padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px; }
     var panel = $("panel"); panel.textContent = ""; ui = {};
     var it = current();
     if (!it) {
-      var e = el("div", "empty", "لا توجد اختصارات في هذه الخدمة بعد.");
+      var e = el("div", "empty", "لا توجد اختصارات بعد. أضف رمزك الأول وسيُحفظ مشفراً على هذا الجهاز.");
       var b = el("button", "btn primary", "إضافة اختصار"); b.type = "button";
       b.addEventListener("click", function () { openForm(null); });
       e.appendChild(b); panel.appendChild(e); return;
